@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: crowd-app
+data:
+  # PostgreSQL
+  POSTGRES_DB: crowfunding
+  POSTGRES_USER: postgres
+
+  # Mongo
+  MONGO_DB: crowdfunding_kyc
+  MONGO_USER: usuario   # si quieres que este sea no-sensible, o pásalo a Secret
+
+  # Redis
+  REDIS_DB: "0"
+  REDIS_NAMESPACE: crowdfunding:cache
+  REDIS_DEFAULT_TTL: "300"
+
+  # S3 / AWS
+  AWS_REGION: us-east-1
+  S3_BUCKET_NAME: crowdfunding-files
+  S3_PUBLIC_PREFIX: public/
+  S3_PRIVATE_PREFIX: private/
+
+  # Elasticsearch
+  ELASTICSEARCH_NODE: http://elasticsearch.crowd-app.svc.cluster.local:9200
+  ELASTICSEARCH_INDEX_PROJECTS: projects
+
+  # Backend
+  NODE_ENV: production
+
+  # Frontend
+  NEXT_PUBLIC_API_BASE_URL: http://localhost:3000
+

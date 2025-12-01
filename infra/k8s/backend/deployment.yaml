@@ -1,0 +1,133 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crow-backend
+  namespace: crowd-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: crow-backend
+  template:
+    metadata:
+      labels:
+        app: crow-backend
+    spec:
+      containers:
+        - name: crow-backend
+          image: crowd-backend
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            # --- Prisma / PostgreSQL ---
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DATABASE_URL
+
+            # --- Mongo ---
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: MONGODB_URI
+
+            # --- Redis ---
+            - name: REDIS_URI
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: REDIS_URI
+            - name: REDIS_NAMESPACE
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: REDIS_NAMESPACE
+            - name: REDIS_DEFAULT_TTL
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: REDIS_DEFAULT_TTL
+
+            # --- AWS / S3 ---
+            - name: AWS_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: AWS_REGION
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: AWS_SECRET_ACCESS_KEY
+            - name: S3_BUCKET_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: S3_BUCKET_NAME
+            - name: S3_PUBLIC_PREFIX
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: S3_PUBLIC_PREFIX
+            - name: S3_PRIVATE_PREFIX
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: S3_PRIVATE_PREFIX
+
+            # --- Elasticsearch ---
+            - name: ELASTICSEARCH_NODE
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: ELASTICSEARCH_NODE
+            - name: ELASTICSEARCH_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: ELASTICSEARCH_USERNAME
+            - name: ELASTICSEARCH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: ELASTICSEARCH_PASSWORD
+            - name: ELASTICSEARCH_INDEX_PROJECTS
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: ELASTICSEARCH_INDEX_PROJECTS
+
+            # --- JWT ---
+            - name: JWT_ACCESS_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: JWT_ACCESS_SECRET
+            - name: JWT_ACCESS_EXPIRES_IN
+              value: "900"
+            - name: JWT_REFRESH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: JWT_REFRESH_SECRET
+            - name: JWT_REFRESH_EXPIRES_IN
+              value: "604800"
+            - name: JWT_REFRESH_EXPIRES_IN_SECONDS
+              value: "604800"
+
+            # --- Node env ---
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: NODE_ENV
+
+          

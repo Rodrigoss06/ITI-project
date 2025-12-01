@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: crow-postgres
+  namespace: crowd-app
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.4
+
+  storage:
+    size: 20Gi
+
+  superuserSecret:
+    name: crow-postgres-superuser
+
+  bootstrap:
+    initdb:
+      database: crowfunding
+      owner: postgres
+
+  replicationSlots:
+    highAvailability:
+      enabled: true
+
+  # synchronous replication comentada...
+  # minSyncReplicas: 1
+  # maxSyncReplicas: 1
+

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: crow-frontend
+  namespace: crowd-app
+spec:
+  type: ClusterIP
+  selector:
+    app: crow-frontend
+  ports:
+    - port: 8080
+      targetPort: 3000
+      protocol: TCP
+
